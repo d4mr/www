@@ -33,8 +33,9 @@ export async function getAllTags(): Promise<Map<string, number>> {
 
 export function formatDate(date: Date): string {
   return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
     year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).replace(/\//g, ".");
+    timeZone: "UTC",
+  });
 }

@@ -31,10 +31,12 @@ const project = defineCollection({
       name: z.string(),
       tagline: z.string(),
       description: z.string(),
-      coverImage: z.object({
-        src: image(),
-        alt: z.string(),
-      }),
+      coverImage: z
+        .object({
+          src: image(),
+          alt: z.string(),
+        })
+        .optional(),
       images: z
         .array(
           z.object({
@@ -51,6 +53,8 @@ const project = defineCollection({
         .transform((val) => [...new Set(val.map((t) => t.toLowerCase()))]),
       links: z
         .object({
+          report: z.string().url().optional(),
+          site: z.string().url().optional(),
           github: z.string().url().optional(),
           demo: z.string().url().optional(),
           npm: z.string().url().optional(),
@@ -58,13 +62,15 @@ const project = defineCollection({
         })
         .default({}),
       featured: z.boolean().default(false),
-      featuredOrder: z.number().default(99),
+      order: z.number().default(99),
       awards: z
         .array(
           z.object({
             name: z.string(),
-            event: z.string().optional(),
-            year: z.string().optional(),
+            /** A few words for list rows. */
+            short: z.string(),
+            event: z.string(),
+            year: z.string(),
           })
         )
         .default([]),
@@ -72,4 +78,19 @@ const project = defineCollection({
     }),
 });
 
-export const collections = { post, project };
+const tweet = defineCollection({
+  loader: glob({ pattern: "*.json", base: "./src/content/tweet" }),
+  schema: ({ image }) =>
+    z.object({
+      url: z.string().url(),
+      date: z.coerce.date(),
+      name: z.string(),
+      handle: z.string(),
+      avatar: image(),
+      text: z.string(),
+      image: image().optional(),
+      quote: z.object({ name: z.string(), handle: z.string(), text: z.string() }).optional(),
+    }),
+});
+
+export const collections = { post, project, tweet };

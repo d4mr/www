@@ -1,0 +1,22 @@
+---
+name: "Glide"
+tagline: "Use your iPhone as a Mac trackpad"
+description: "Open-source app that turns your iPhone into a Mac trackpad, running your finger through your Mac's own trackpad acceleration curve."
+coverImage:
+  src: "../../assets/projects/glide/cover.webp"
+  alt: "Glide on an iPhone, moving the pointer on a Mac"
+year: "2026"
+status: "active"
+tags: ["swift", "macos-app", "ios", "open-source"]
+links:
+  github: "https://github.com/d4mr/glide"
+order: 3
+---
+
+Remote trackpad apps feel wrong on the first swipe. You move your finger and the pointer lands somewhere slightly off, because they don't match the curve macOS uses.
+
+Glide turns your iPhone into a Mac trackpad by reading the acceleration curve straight out of your Mac's own driver and running your finger through the algorithm Apple open-sourced. It follows whatever trackpad speed you already have set, and uses the scroll curve too, so pages rubber-band and coast properly.
+
+Pointer motion goes over encrypted UDP, seven bytes per touch sample. Drop a packet and you lose one frame of movement, with nothing queuing behind it. Clicks and keys go over TCP instead, because those have to arrive.
+
+It's open source, with a keyboard, a media remote, and three-finger swipes for Mission Control and Spaces. Pair once with a six-digit code. The Mac app is on GitHub, and the iPhone app is on TestFlight.

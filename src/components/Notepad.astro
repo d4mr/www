@@ -1,0 +1,164 @@
+---
+interface Props {
+  html: string;
+}
+
+const { html } = Astro.props;
+---
+
+<div class="desk" data-notepad>
+  <section class="window note" aria-label="Notepad">
+    <header><img src="/images/notepad.svg" alt="" width="16" height="16" /><b>index.html - Notepad</b><i aria-hidden="true"></i></header>
+    <menu aria-hidden="true"><li>File</li><li>Edit</li><li>Format</li><li>View</li><li>Help</li></menu>
+    <textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="HTML to render">{html}</textarea>
+  </section>
+  <section class="window web" aria-label="The page it makes">
+    <header><b>index.html</b><i aria-hidden="true"></i></header>
+    <p aria-hidden="true"><span>Address</span><samp>C:\My Documents\index.html</samp></p>
+    <iframe title="The rendered page" sandbox="" srcdoc={html}></iframe>
+  </section>
+</div>
+
+<style>
+  .desk {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font: 13px/1.4 Tahoma, Verdana, sans-serif;
+    color: #000;
+  }
+
+  .window {
+    display: flex;
+    flex-direction: column;
+    height: 24.5rem;
+    padding: 3px;
+    background: #d6d2c9;
+    box-shadow:
+      inset 1px 1px #fff,
+      inset -1px -1px #55524c,
+      inset -2px -2px #9c988f,
+      0 18px 40px -22px rgb(0 0 0 / 0.55);
+  }
+
+  .web {
+    margin: 2.25rem 0 0 -1.5rem;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 3px 4px 3px 6px;
+    color: #fff;
+    background: linear-gradient(90deg, #0a2f7c, #7ba4d8);
+  }
+
+  header b {
+    flex: 1;
+    font-weight: 700;
+  }
+
+  header i {
+    width: 17px;
+    height: 15px;
+    background:
+      linear-gradient(45deg, transparent 45%, #000 45% 55%, transparent 55%) center / 8px 8px no-repeat,
+      linear-gradient(-45deg, transparent 45%, #000 45% 55%, transparent 55%) center / 8px 8px no-repeat,
+      #d6d2c9;
+    box-shadow:
+      inset 1px 1px #fff,
+      inset -1px -1px #55524c;
+  }
+
+  menu {
+    display: flex;
+    gap: 0.9rem;
+    margin: 0;
+    padding: 3px 8px;
+    list-style: none;
+  }
+
+  textarea,
+  iframe {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    box-shadow:
+      inset 1px 1px #77736a,
+      inset -1px -1px #fff;
+  }
+
+  textarea {
+    padding: 7px 8px;
+    font: 14px/1.45 "Lucida Console", "Courier New", monospace;
+    color: #000;
+    white-space: pre;
+    resize: none;
+  }
+
+  textarea:focus {
+    outline: none;
+  }
+
+  iframe {
+    padding: 2px;
+    color-scheme: light;
+  }
+
+  .web p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 4px 6px;
+  }
+
+  samp {
+    flex: 1;
+    overflow: hidden;
+    padding: 2px 6px;
+    font: inherit;
+    white-space: nowrap;
+    background: #fff;
+    box-shadow:
+      inset 1px 1px #77736a,
+      inset -1px -1px #fff;
+  }
+
+  @media (max-width: 760px) {
+    .desk {
+      grid-template-columns: 1fr;
+    }
+
+    .window {
+      height: 17rem;
+      margin-right: 1.25rem;
+    }
+
+    .web {
+      margin: -1.25rem 0 0 1.25rem;
+    }
+
+    /* Smaller and iOS zooms in when you tap to type. */
+    textarea {
+      font-size: 16px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-notepad]").forEach((desk) => {
+      const text = desk.querySelector("textarea")!;
+      const page = desk.querySelector("iframe")!;
+      let wait = 0;
+      text.addEventListener("input", () => {
+        clearTimeout(wait);
+        wait = window.setTimeout(() => (page.srcdoc = text.value), 160);
+      });
+    });
+  });
+</script>

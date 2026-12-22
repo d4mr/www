@@ -1,6 +1,7 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
 import Search from "./Search.astro";
+import Seal from "./Seal.astro";
 
 interface Props {
   activeSection?: string;
@@ -9,52 +10,88 @@ interface Props {
 const { activeSection = "home" } = Astro.props;
 
 const navItems = [
-  { href: "/", label: "home" },
-  { href: "/posts", label: "writing" },
-  { href: "/projects", label: "projects" },
-  { href: "/about", label: "about" },
-  { href: "/story", label: "story" },
+  { href: "/projects", id: "projects", label: "Work" },
+  { href: "/posts", id: "writing", label: "Writing" },
+  { href: "/about", id: "about", label: "About" },
+  { href: "/story", id: "story", label: "Story" },
 ];
 ---
 
-<header class="mb-16 md:mb-24" data-pagefind-ignore transition:animate="none">
-  <div class="flex items-start justify-between">
-    <div>
-      <a href="/" class="group">
-        <h1
-          class="font-serif text-2xl md:text-3xl font-normal tracking-tight mb-2"
-        >
-          Prithvish Baidya <span class="text-[var(--text-muted)]">(d4mr)</span>
-        </h1>
-      </a>
-      <p class="font-mono text-xs tracking-wide text-[var(--text-muted)]">
-        systems engineer
-      </p>
-    </div>
-
-    <div class="flex items-center gap-4">
-      <Search />
-      <ThemeToggle />
-    </div>
-  </div>
-
-  <nav
-    class="mt-8 flex gap-6 font-mono text-xs tracking-wide text-[var(--text-muted)]"
-  >
+<header class="site-header" data-pagefind-ignore>
+  <a href="/" class="mark" aria-label="d4mr, home"><Seal />d4mr</a>
+  <nav aria-label="Main">
     {
       navItems.map((item) => (
-        <a
-          href={item.href}
-          class:list={[
-            "transition-colors duration-300",
-            activeSection === item.label
-              ? "text-[var(--text)]"
-              : "hover:text-[var(--text-faint)]",
-          ]}
-        >
+        <a href={item.href} aria-current={activeSection === item.id ? "page" : undefined}>
           {item.label}
         </a>
       ))
     }
   </nav>
+  <div class="tools">
+    <Search />
+    <ThemeToggle />
+  </div>
 </header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: 1.25rem 0;
+    margin-bottom: clamp(2rem, 6vw, 4.5rem);
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.03em;
+    font-size: 1.0625rem;
+  }
+
+  nav {
+    display: flex;
+    gap: clamp(0.9rem, 2.4vw, 1.5rem);
+  }
+
+  nav a {
+    padding: 0.5rem 0;
+    color: var(--text-muted);
+    transition: color 0.15s;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--text);
+  }
+
+  nav a[aria-current] {
+    font-weight: 550;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  @media (max-width: 480px) {
+    .site-header {
+      flex-wrap: wrap;
+      row-gap: 0.25rem;
+    }
+
+    nav {
+      order: 3;
+      width: 100%;
+      gap: 1.25rem;
+    }
+  }
+</style>

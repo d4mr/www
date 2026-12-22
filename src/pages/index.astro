@@ -1,149 +1,318 @@
 ---
 import { render } from "astro:content";
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import Name from "../components/Name.astro";
 import PostPreview from "../components/PostPreview.astro";
-import { Image } from "astro:assets";
+import PlanScores from "../components/PlanScores.astro";
+import GlideDemo from "../components/GlideDemo.astro";
+import Hills from "../components/Hills.astro";
+import Notepad from "../components/Notepad.astro";
+import Room from "../components/tangent/Room.astro";
+import Tour from "../components/tangent/Tour.astro";
+import Posts from "../components/tangent/Posts.astro";
+import shoki from "../assets/projects/shoki/cover.png";
 import { getAllPosts } from "../utils/posts";
-import { getFeaturedProjects, formatAwards } from "../utils/projects";
+import { getFeaturedProjects } from "../utils/projects";
 
+// The latest three, and the one about anime.
 const posts = await getAllPosts();
-const recentPosts = posts.slice(0, 3);
-const recentPostsWithReadingTime = await Promise.all(
-  recentPosts.map(async (post) => {
-    const { remarkPluginFrontmatter } = await render(post);
-    return {
-      ...post,
-      minutesRead: remarkPluginFrontmatter.minutesRead,
-    };
-  })
+const picks = [...posts.slice(0, 3), ...posts.filter((post) => post.id === "demon-slayer-sucks")];
+const recentPosts = await Promise.all(
+  picks.map(async (post) => ({
+    ...post,
+    minutesRead: (await render(post)).remarkPluginFrontmatter.minutesRead,
+  })),
 );
-const featuredProjects = await getFeaturedProjects();
+const projects = await getFeaturedProjects();
+
+const firstPage = `<center>
+<h1><font color="blue">Prithvish</font></h1>
+<marquee>Welcome to my webpage!</marquee>
+</center>
+<hr>
+<p>I live in <b>Darjeeling</b>.
+I made this in Notepad.</p>
+<table border="1" cellpadding="4">
+  <tr><th>Thing</th><th>Rating</th></tr>
+  <tr><td>Computers</td><td>10/10</td></tr>
+  <tr><td>Robots</td><td>10/10</td></tr>
+  <tr><td>Kochikame</td><td>10/10</td></tr>
+</table>`;
 ---
 
-<Base title="d4mr | Prithvish Baidya — Systems Engineer" description="d4mr (Prithvish Baidya) — Systems engineer building decentralized systems and developer tooling. Rust, web3, blockchain. d4mr.com">
-  <div class="max-w-2xl mx-auto px-6 py-12 md:py-20">
+<Base
+  title="Prithvish Baidya (d4mr)"
+  description="Prithvish Baidya (d4mr). Building the Tangent browser for Mac. Day job on rollups at Conduit; testing AI on business decisions inside a simulated company."
+>
+  <div class="wrap">
     <Header activeSection="home" />
 
-    <!-- Introduction -->
-    <section class="mb-20 animate-fade-up stagger-1">
-      <p class="font-serif text-lg md:text-xl leading-relaxed font-light">
-        I build decentralized systems and the infrastructure that makes them
-        usable. Currently on the Rollups Team at
-        <a href="https://conduit.xyz" target="_blank" rel="noopener" class="italic text-[var(--text-muted)] link-underline">Conduit</a>, working on
-        <span class="italic text-[var(--text-muted)]">rollup infrastructure</span>.
-      </p>
-      <p class="font-mono text-xs text-[var(--text-faint)] mt-4">
-        You might also know me as earthish or d4mr (deformer).
-      </p>
-    </section>
+    <main>
+      <section class="intro">
+        <Name />
+        <Hills place="Darjeeling, where I grew up" />
+        <p class="lede">
+          I'm building <a href="/projects/tangent" class="link-underline">Tangent</a>, a browser for people who miss Arc.
+          At <a href="https://conduit.xyz" target="_blank" rel="noopener" class="link-underline">Conduit</a> I work on the
+          infrastructure behind more than a hundred rollups. I also build AI for business decisions, and
+          <a href="/projects/ai-business-decisions" class="link-underline">test whether the decisions are any good</a>.
+        </p>
+        <p class="alias">Also earthish or d4mr (short for deformer, which is why the name does that).</p>
+      </section>
 
-    <!-- Divider -->
-    <div class="mb-16 h-px bg-[var(--border)] animate-fade-in stagger-2"></div>
+      <section class="tangent" id="tangent">
+        <Room />
+        <Tour />
+        <Posts />
+        <p class="more"><a href="/projects/tangent" class="link-underline">How Tangent is built</a></p>
+      </section>
 
-    <!-- Writing Section -->
-    <section class="mb-20 animate-fade-up stagger-2">
-      <a 
-        href="/posts"
-        class="group flex items-baseline justify-between mb-8 -mx-2 px-2 py-1 rounded transition-colors duration-200 hover:bg-[var(--bg-paper)]"
-      >
-        <h2
-          class="font-mono text-xs tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--text)] transition-colors duration-200"
-        >
-          Recent Writing
-        </h2>
-        <span
-          class="font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--text)] transition-colors duration-200"
-        >
-          ↗
-        </span>
-      </a>
+      <section class="research">
+        <div>
+          <h2 class="section-title">When AI has to spend the money</h2>
+          <p>
+            Testing whether an AI can pull a number from a warehouse is easy. Finding out whether the one I'm building should be trusted with a budget is harder, because in a real company you wait months to see if it worked.
+          </p>
+          <p>
+            So I simulated an Indian marketplace with 51.8 million shoppers, every account run day by day, where five teams ship reasonable changes that make the discount programme look broken. The answers were sealed beforehand. My system and 27 Claude sessions each got the same job: split ₹3.2 crore. Every plan ran forward five weeks on the same shoppers, scored on extra orders.
+          </p>
+          <p><a href="/projects/ai-business-decisions" class="link-underline">How the test worked</a></p>
+        </div>
+        <PlanScores />
+      </section>
 
-      <div class="space-y-8">
-        {
-          recentPostsWithReadingTime.length > 0 ? (
-            recentPostsWithReadingTime.map((post, i) => (
+      <section class="glide" id="glide">
+        <div class="say">
+          <h2 class="section-title">Glide</h2>
+          <p>Remote trackpad apps feel wrong on the first swipe. Glide turns your iPhone into a trackpad by pulling the real acceleration curve straight from your Mac's own driver, so the pointer lands where your hand expects. Drag on the phone to try it.</p>
+        </div>
+        <GlideDemo />
+        <p class="more"><a href="/projects/glide" class="link-underline">How Glide works</a></p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Other things I ended up building</h2>
+        <a href="/projects/shoki" class="feature">
+          <div class="frame"><Image src={shoki} alt="Shoki's banner: “Is someone taking notes?” “Already am.”" widths={[560, 1120]} sizes="(max-width: 700px) 100vw, 550px" /></div>
+          <div>
+            <h3>Shoki</h3>
+            <p>I didn't want a bot in my calls, and my meetings switch between Hindi and English mid-sentence. Shoki records and transcribes on your Mac, into plain files.</p>
+          </div>
+        </a>
+        <ul class="list">
+          {
+            projects.map((project) => (
+              <li>
+                <a href={`/projects/${project.id}`}>
+                  <h3>{project.data.name}</h3>
+                  <p>{project.data.tagline}</p>
+                  <span>{project.data.awards[0]?.short ?? project.data.year}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="more"><a href="/projects" class="link-underline">All work</a></p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Writing</h2>
+        <div class="writing">
+          {
+            recentPosts.map((post) => (
               <PostPreview
                 title={post.data.title}
                 description={post.data.description}
                 publishDate={post.data.publishDate}
                 slug={post.id}
                 readingTime={post.minutesRead}
-                index={i}
               />
             ))
-          ) : (
-            <p class="font-serif text-sm text-[var(--text-muted)] italic">
-              No posts yet. Check back soon.
-            </p>
-          )
-        }
-      </div>
-    </section>
+          }
+        </div>
+        <p class="more"><a href="/posts" class="link-underline">All writing</a></p>
+      </section>
 
-    <!-- Projects Section -->
-    <section class="mb-20 animate-fade-up stagger-5">
-      <a 
-        href="/projects"
-        class="group flex items-baseline justify-between mb-8 -mx-2 px-2 py-1 rounded transition-colors duration-200 hover:bg-[var(--bg-paper)]"
-      >
-        <h2
-          class="font-mono text-xs tracking-widest uppercase text-[var(--text-muted)] group-hover:text-[var(--text)] transition-colors duration-200"
-        >
-          Selected Work
-        </h2>
-        <span
-          class="font-mono text-xs text-[var(--text-muted)] group-hover:text-[var(--text)] transition-colors duration-200"
-        >
-          ↗
-        </span>
-      </a>
+      <section class="corner">
+        <div class="say">
+          <h2 class="section-title">Before the Chromium fork</h2>
+          <p>I started with one chapter on HTML in a 10th-grade textbook my grandmother brought from her school library. I was nine. No CSS, no JavaScript, just raw tags turning plain text into a webpage. The Notepad works, if you want to mess with it.</p>
+        </div>
+        <Notepad html={firstPage} />
+        <ul class="receipts">
+          <li><a href="https://stackoverflow.com/questions/27582758/php-is-printing-an-extra-1-in-the-webpage" target="_blank" rel="noopener" class="link-underline">Age 12, Stack Overflow: “PHP is printing an extra 1 in the webpage”</a> (downvoted, closed as typos)</li>
+          <li><a href="https://arduino.stackexchange.com/questions/10251/how-to-control-arduino-robot-wirelessly" target="_blank" rel="noopener" class="link-underline">Age 13, Arduino: trying to control a robot wirelessly</a> (“BTW - I am 13 years old.”)</li>
+          <li><a href="/story" class="link-underline">The whole story</a></li>
+        </ul>
+      </section>
+    </main>
 
-      <div class="space-y-12">
-        {
-          featuredProjects.map((project) => (
-            <article class="hover-lift p-4 -mx-4 rounded transition-all duration-300 hover:bg-[var(--bg-paper)]">
-              <a
-                href={`/projects/${project.id}`}
-                class="group block"
-              >
-                <div class="flex items-baseline justify-between mb-2">
-                  <h3 class="font-serif text-xl group-hover:underline decoration-1 underline-offset-4 transition-all duration-300">
-                    {project.data.name}
-                  </h3>
-                  <span class="font-mono text-xs text-[var(--text-faint)]">
-                    {project.data.year}
-                  </span>
-                </div>
-
-                <p class="font-mono text-xs text-[var(--text-muted)] mb-3">
-                  {project.data.tagline}
-                </p>
-
-                {project.data.awards && project.data.awards.length > 0 && (
-                  <p class="font-mono text-[10px] text-[var(--text-faint)] mb-3 tracking-wide uppercase">
-                    <span class="text-[var(--accent-pop)] opacity-70 mr-1">◆</span>
-                    {formatAwards(project.data.awards)}
-                  </p>
-                )}
-
-                <div class="overflow-hidden rounded border border-[var(--border)] transition-all duration-500 group-hover:border-[var(--text-muted)]">
-                  <Image
-                    src={project.data.coverImage.src}
-                    alt={project.data.coverImage.alt}
-                    class="w-full h-auto transition-transform duration-700 group-hover:scale-[1.02]"
-                    widths={[400, 800]}
-                    sizes="(max-width: 768px) 100vw, 700px"
-                  />
-                </div>
-              </a>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <Footer />
+    <Footer hills={false} />
   </div>
 </Base>
+
+<style>
+  main > section + section {
+    margin-top: clamp(5rem, 11vw, 8.5rem);
+  }
+
+  main > .intro + .tangent {
+    margin-top: clamp(2.25rem, 5vw, 3.5rem);
+    display: grid;
+    gap: clamp(2rem, 4.5vw, 3.5rem);
+  }
+
+  /* The name stands in the sky, which dissolves into the page behind it. */
+  .intro {
+    --hills-height: clamp(176px, 23vw, 252px);
+  }
+
+  .intro :global(.hills) {
+    margin-top: clamp(-2.9rem, -3.4vw, -1.2rem);
+  }
+
+  .intro :global(.line) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .intro .lede {
+    max-width: 41em;
+    margin-top: clamp(1.25rem, 2.6vw, 2rem);
+  }
+
+  .intro a {
+    color: var(--text);
+  }
+
+  .alias {
+    margin-top: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .more {
+    margin-top: 1.5rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+  }
+
+  .tangent .more {
+    margin-top: -1rem;
+  }
+
+  .research {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 7vw, 6rem);
+    align-items: center;
+  }
+
+  .research p {
+    max-width: 34em;
+    margin-top: 1.1rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .research p a {
+    font-weight: 550;
+  }
+
+  .say {
+    max-width: 40em;
+    margin-bottom: clamp(1.5rem, 3.4vw, 2.5rem);
+  }
+
+  .say p {
+    margin-top: 0.9rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(1rem, 3.4vw, 2.5rem);
+    align-items: center;
+    margin: 1.75rem 0 2.5rem;
+  }
+
+  .receipts {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+
+  .frame {
+    overflow: hidden;
+    aspect-ratio: 2;
+    border-radius: 14px;
+    background: #f1ede1;
+  }
+
+  .frame > :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    text-decoration: underline transparent 1px;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  a:hover h3 {
+    text-decoration-color: currentColor;
+  }
+
+  .feature p,
+  .list p {
+    line-height: 1.5;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  .list a {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr) auto;
+    gap: 0.2rem 2rem;
+    align-items: baseline;
+    padding: 0.95rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .list span {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .writing {
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 700px) {
+    .research,
+    .feature {
+      grid-template-columns: 1fr;
+    }
+
+    .list a {
+      grid-template-columns: 1fr auto;
+      column-gap: 1rem;
+    }
+
+    .list p {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+</style>

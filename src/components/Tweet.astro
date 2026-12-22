@@ -1,0 +1,106 @@
+---
+// Posts are stored in src/content/tweet: X no longer serves them to embeds at build time.
+import { getEntry } from "astro:content";
+import { Image } from "astro:assets";
+import { formatDate } from "../utils/posts";
+
+interface Props {
+  id: string;
+}
+
+const entry = await getEntry("tweet", Astro.props.id);
+if (!entry) throw new Error(`No saved post ${Astro.props.id} in src/content/tweet`);
+const { url, date, name, handle, avatar, text, image, quote } = entry.data;
+---
+
+<figure class="tweet not-prose">
+  <a href={url} target="_blank" rel="noopener">
+    <div class="who">
+      <Image src={avatar} alt="" width={80} height={80} />
+      <span><b>{name}</b> @{handle}</span>
+    </div>
+    <p>{text}</p>
+    {image && <Image src={image} alt={`Image posted by ${name}`} class="photo" widths={[560, 1120]} sizes="(max-width: 600px) 100vw, 540px" />}
+    {quote && (
+      <blockquote>
+        <span><b>{quote.name}</b> @{quote.handle}</span>
+        <p>{quote.text}</p>
+      </blockquote>
+    )}
+    <small>{formatDate(date)} on X</small>
+  </a>
+</figure>
+
+<style>
+  .tweet {
+    max-width: 34rem;
+    margin: 2rem auto;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  a {
+    display: block;
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--bg-paper);
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  a:hover {
+    border-color: var(--text-faint);
+  }
+
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .who :global(img) {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    border-radius: 50%;
+  }
+
+  span,
+  small {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  a p {
+    margin: 0.75rem 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  a :global(.photo) {
+    width: 100%;
+    height: auto;
+    margin: 0 0 0.75rem;
+    border-radius: 10px;
+  }
+
+  blockquote {
+    margin: 0 0 0.75rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-style: normal;
+    color: inherit;
+  }
+
+  blockquote p {
+    margin: 0.3rem 0 0;
+  }
+</style>

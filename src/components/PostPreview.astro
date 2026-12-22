@@ -7,37 +7,78 @@ interface Props {
   publishDate: Date;
   slug: string;
   readingTime?: string;
-  index?: number;
 }
 
-const { title, description, publishDate, slug, readingTime, index = 0 } = Astro.props;
+const { title, description, publishDate, slug, readingTime } = Astro.props;
 ---
 
-<article
-  class:list={[
-    "group cursor-pointer hover-lift p-4 -mx-4 rounded transition-colors duration-300",
-    "hover:bg-[var(--bg-paper)]",
-    "animate-fade-up",
-    `stagger-${Math.min(index + 3, 6)}`,
-  ]}
->
-  <a href={`/posts/${slug}`} class="block">
-    <div class="flex items-baseline gap-4 mb-2">
-      <time class="font-mono text-xs text-[var(--text-muted)]">
-        {formatDate(publishDate)}
-      </time>
-      <span class="font-mono text-xs text-[var(--text-faint)]">·</span>
-      <span class="font-mono text-xs text-[var(--text-muted)]">
-        {readingTime}
-      </span>
-    </div>
-    <h3
-      class="font-serif text-lg mb-2 group-hover:underline decoration-1 underline-offset-4"
-    >
-      {title}
-    </h3>
-    <p class="font-serif text-sm text-stone-500">
-      {description}
-    </p>
-  </a>
-</article>
+<a href={`/posts/${slug}`} class="post">
+  <h3>{title}</h3>
+  <p>{description}</p>
+  <div class="meta">
+    <time datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time>
+    {readingTime && <span>{readingTime}</span>}
+  </div>
+</a>
+
+<style>
+  .post {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
+    gap: 0.3rem 2rem;
+    padding: 1.35rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    text-decoration: underline transparent 1px;
+    text-underline-offset: 0.18em;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .post:hover h3 {
+    text-decoration-color: currentColor;
+  }
+
+  p {
+    grid-column: 1;
+    max-width: 62ch;
+    line-height: 1.5;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+
+  .meta {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-top: 0.2rem;
+    text-align: right;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .meta span {
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 600px) {
+    .post {
+      grid-template-columns: 1fr;
+    }
+
+    .meta {
+      grid-column: 1;
+      grid-row: auto;
+      flex-direction: row;
+      gap: 0.9rem;
+    }
+  }
+</style>

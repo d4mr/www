@@ -1,0 +1,40 @@
+---
+name: "Tangent"
+tagline: "A Mac browser for people who miss Arc"
+description: "A Mac browser I started when Arc stopped being developed. My own Chromium fork, with a Rust UI framework I wrote so there's no web view anywhere in the interface."
+coverImage:
+  src: "../../assets/projects/tangent/room.webp"
+  alt: "Tangent"
+year: "2026"
+status: "active"
+tags: ["browser", "chromium", "gpu"]
+links:
+  site: "https://tangent.place"
+order: 0
+---
+
+import Posts from "../../components/tangent/Posts.astro";
+
+Arc stopped being developed, and I wasn't giving up swipeable spaces with a separate profile in each, all in one window. So in January 2026 I forked Chromium.
+
+The nightly build is out for Apple silicon Macs on macOS 14 or later. It updates itself, and pulls your spaces, profiles, favourites, and sign-ins straight over from Arc.
+
+## How it's built
+
+Chromium draws the web page, and nothing else. Everything around it, from the sidebar to settings, is drawn on the GPU by [Secant](https://tangent.place/secant/), a UI framework I wrote in Rust for this browser. No web views anywhere in the interface.
+
+Writing a whole UI framework in Rust just to build a browser makes no sense on paper, until you're staring at an 8.33 millisecond frame budget at 120 Hz. When you drag the sidebar while a heavy page is still laying itself out, Tangent moves the existing page layer during the drag and lets the page catch up between frames, so the edge stays right under your hand. Secant also reuses text it has already shaped, so scrolling a list doesn't measure every word again. The [performance notes](https://tangent.place/performance/) have the measurements, including the ones where other browsers win.
+
+## The small things
+
+I care way too much about the small stuff. A few details I refused to skip:
+
+- Scrub whatever's playing from the sidebar without leaving your tab.
+- Switch a single tab to WebKit and back. Cookies and local storage move with it, so you stay signed in.
+- Splits behave like folders: you can name, collapse, and save them, with up to four pages in one.
+- The border on the selected favourite is a gradient pulled straight from its icon.
+- Tabs click into place under your finger as you reorder them, and hues in the theme picker do the same.
+
+## The story so far
+
+<Posts />

@@ -1,0 +1,86 @@
+---
+// Scores from the published technical report. 100 is the reference plan.
+const rows = [
+  { label: "My system, best run", value: 120, mine: true },
+  { label: "My system, median of 5", value: 110, mine: true },
+  { label: "Reference plan, found with the answers", value: 100 },
+  { label: "Claude, best of 27 sessions", value: 82 },
+];
+const max = 120;
+---
+
+<figure class="scores">
+  <dl>
+    {
+      rows.map((row) => (
+        <div class:list={{ mine: row.mine }}>
+          <dt>{row.label}</dt>
+          <dd>
+            <i style={`width:${(row.value / max) * 100}%`} />
+            <b>{row.value}</b>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <figcaption>
+    Extra delivered orders from each discount plan, where 100 is the reference plan. One decision, in one simulated company.
+  </figcaption>
+</figure>
+
+<style>
+  .scores {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+
+  dl {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+  }
+
+  dt {
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+
+  .mine dt {
+    color: var(--text);
+    font-weight: 550;
+  }
+
+  dd {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.35rem 3rem 0 0;
+  }
+
+  i {
+    display: block;
+    flex-shrink: 0;
+    height: 1.5rem;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--text) 22%, var(--bg));
+  }
+
+  .mine i {
+    background: var(--accent);
+  }
+
+  b {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  figcaption {
+    margin-top: 1.4rem;
+    max-width: 46ch;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-align: left;
+    color: var(--text-muted);
+  }
+</style>

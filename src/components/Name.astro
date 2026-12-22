@@ -1,0 +1,188 @@
+---
+// "d4mr" is short for deformer. The name is set in a variable-width face, and a
+// swell travels under the pointer: the letters nearest it widen, the rest give
+// up exactly that much room, so the line never changes length.
+const words = ["Prithvish", "Baidya"];
+---
+
+<div class="line">
+<h1 class="name" aria-label={words.join(" ")}>
+  {
+    words.map((word) => (
+      <span class="word" aria-hidden="true">
+        {[...word].map((letter) => (
+          <span class="letter">{letter}</span>
+        ))}
+      </span>
+    ))
+  }
+</h1>
+</div>
+
+<style>
+  .line {
+    container-type: inline-size;
+  }
+
+  .name {
+    display: flex;
+    column-gap: 0.24em;
+    font-size: 13.75cqi;
+    font-weight: 620;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    margin-left: -0.05em;
+    cursor: default;
+  }
+
+  .word {
+    display: inline-flex;
+    white-space: nowrap;
+  }
+
+  .letter {
+    font-stretch: 100%;
+  }
+
+  /* Two lines on a phone, with the first name filling the width. Only here may
+     it stack: letters in motion can briefly outgrow the line, and must not wrap. */
+  @container (max-width: 560px) {
+    .name {
+      flex-direction: column;
+      font-size: 24.6cqi;
+      line-height: 0.92;
+    }
+  }
+</style>
+
+<script>
+  const MIN = 75;
+  const MAX = 125;
+  const REST = 100;
+
+  let stop: (() => void) | undefined;
+
+  function init() {
+    stop?.();
+    const name = document.querySelector<HTMLElement>(".name");
+    if (!name || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const letters = [...name.querySelectorAll<HTMLElement>(".letter")];
+    const current = letters.map(() => REST);
+    // Resting centres, so moving letters can't chase the pointer.
+    let centres: { x: number; y: number }[] = [];
+    // Each letter's advance at the narrowest, resting and widest settings.
+    let advances: number[][] = [];
+    let size = 0;
+    // Letters that share a line, and so have to balance out: the whole name, or
+    // each word when they're stacked.
+    let lines: number[][] = [];
+    // No `y` means every line, which is how the ripple on load crosses both.
+    let pointer: { x: number; y?: number } | null = null;
+    let frame = 0;
+
+    const measure = () => {
+      advances = letters.map(() => []);
+      for (const width of [MIN, MAX, REST]) {
+        letters.forEach((l) => (l.style.fontStretch = `${width}%`));
+        letters.forEach((l, i) => advances[i].push(l.getBoundingClientRect().width));
+      }
+      current.fill(REST);
+      const box = name.getBoundingClientRect();
+      size = parseFloat(getComputedStyle(name).fontSize);
+      centres = letters.map((l) => {
+        const r = l.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+      });
+      lines = Object.values(Object.groupBy(letters.keys(), (i) => Math.round(centres[i].y))) as number[][];
+    };
+
+    const targets = () => {
+      if (!pointer) return letters.map(() => REST);
+      const swell = centres.map((c) => {
+        const dx = (c.x - pointer!.x) / (size * 0.95);
+        const dy = pointer!.y === undefined ? 0 : (c.y - pointer!.y) / (size * 0.8);
+        return Math.exp(-(dx * dx + dy * dy));
+      });
+      const widths = letters.map(() => REST);
+      for (const line of lines) {
+        // Find how much every letter must give up for the line to keep its length.
+        let low = 0;
+        let high = 60;
+        for (let step = 0; step < 14; step++) {
+          const give = (low + high) / 2;
+          let growth = 0;
+          for (const i of line) {
+            const w = (widths[i] = Math.min(MAX, Math.max(MIN, REST + swell[i] * 48 - give)));
+            const [narrow, wide, rest] = advances[i];
+            growth += w < REST ? ((REST - w) / (REST - MIN)) * (narrow - rest) : ((w - REST) / (MAX - REST)) * (wide - rest);
+          }
+          if (growth > 0) low = give;
+          else high = give;
+        }
+      }
+      return widths;
+    };
+
+    const tick = () => {
+      const goal = targets();
+      let moving = false;
+      letters.forEach((l, i) => {
+        const gap = goal[i] - current[i];
+        if (Math.abs(gap) > 0.05) moving = true;
+        current[i] += gap * 0.14;
+        l.style.fontStretch = `${current[i].toFixed(2)}%`;
+      });
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    let hovered = false;
+    const move = (e: PointerEvent) => {
+      hovered = true;
+      const box = name.getBoundingClientRect();
+      pointer = { x: e.clientX - box.left, y: e.clientY - box.top };
+      wake();
+    };
+    const leave = () => {
+      pointer = null;
+      wake();
+    };
+    const resize = () => {
+      pointer = null;
+      measure();
+    };
+
+    // One ripple as the page opens, for anyone without a pointer to try it with.
+    const ripple = () => {
+      const start = performance.now();
+      const run = (now: number) => {
+        const t = (now - start) / 1500;
+        if (hovered || t > 1) {
+          if (!hovered) leave();
+          return;
+        }
+        pointer = { x: -size + t * (name.offsetWidth + size * 2) };
+        wake();
+        requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
+    };
+
+    document.fonts.ready.then(() => {
+      measure();
+      ripple();
+    });
+    name.addEventListener("pointermove", move);
+    name.addEventListener("pointerleave", leave);
+    addEventListener("resize", resize);
+    stop = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("resize", resize);
+    };
+  }
+
+  document.addEventListener("astro:page-load", init);
+</script>

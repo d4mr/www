@@ -16,8 +16,8 @@ interface Props {
 
 const {
   title,
-  description = "d4mr (Prithvish Baidya) — Systems engineer building decentralized systems and developer tooling. Rust, web3, blockchain.",
-  ogImage = "/og-default.png",
+  description = "Prithvish Baidya (d4mr) builds Tangent, a browser for Mac, works on rollup infrastructure at Conduit, and researches AI that makes business decisions.",
+  ogImage = "/og-default.jpg",
   type = "website",
   publishedTime,
   modifiedTime,
@@ -41,7 +41,7 @@ const personSchema = {
     "https://linkedin.com/in/prithvish-baidya",
   ],
   jobTitle: "Systems Engineer",
-  knowsAbout: ["Blockchain", "Rust", "Web3", "Developer Tools", "Smart Contracts"],
+  knowsAbout: ["Browsers", "Rust", "GPU rendering", "Artificial intelligence", "Rollups", "Blockchain infrastructure"],
 };
 
 const websiteSchema = {
@@ -51,7 +51,7 @@ const websiteSchema = {
   alternateName: ["d4mr", "d4mr.com", "deformer"],
   url: Astro.site?.toString(),
   author: personSchema,
-  description: "Personal website and blog of Prithvish Baidya (d4mr), a blockchain engineer building decentralized systems and developer tooling.",
+  description: "Work and writing by Prithvish Baidya (d4mr), who builds the Tangent browser.",
 };
 
 const articleSchema = isArticle ? {
@@ -88,8 +88,7 @@ const jsonLd = isHomePage ? websiteSchema : (isArticle ? articleSchema : null);
     <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Preload fonts - browser fetches these before rendering -->
-    <link rel="preload" href="/fonts/Newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/JetBrainsMono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/MonaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link
@@ -98,6 +97,9 @@ const jsonLd = isHomePage ? websiteSchema : (isArticle ? articleSchema : null);
       title="RSS Feed"
       href="/rss.xml"
     />
+
+    <meta name="theme-color" content="#f1f4f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1412" media="(prefers-color-scheme: dark)" />
 
     <!-- Canonical -->
     <link rel="canonical" href={canonicalURL} />

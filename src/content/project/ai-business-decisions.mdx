@@ -1,0 +1,46 @@
+---
+name: "When AI has to spend the money"
+tagline: "Scoring AI on a simulated budget decision against a sealed answer key"
+description: "October 2026 technical report. To grade a ₹3.2 crore budget call without waiting months, I simulated 51.8 million shoppers and ran my system against Claude."
+year: "2026"
+status: "active"
+tags: ["ai", "evaluation", "simulation"]
+links:
+  report: "https://veloccy.com/research/sealed-business-discount-budget/"
+order: 1
+---
+
+I'm building an AI system for business decisions, and I needed an honest way to grade it. Anyone can test whether a model pulled the right number from a warehouse. Picking where a budget goes and which broken thing to fix first is harder, because in a real company you wait weeks or months to find out if you got it wrong.
+
+I wasn't going to wait, so I simulated a whole company instead. When the shoppers live inside a simulation, you can run any plan forward on the exact same people and see what happens right away. Then I put my system up against Claude.
+
+## The company
+
+The simulated marketplace sells low-priced goods across India, mostly fashion. It tracks 51.8 million accounts individually every day and writes to a 589-million-row data warehouse. The scale and shape follow a real marketplace's public figures, while the people, events, and effects are all invented.
+
+The warehouse is messy the way real ones are. Timezones are wrong, a column gets renamed in April, and one report quietly changes what it counts.
+
+On top of that, five teams each ship a change that makes sense on its own, and together they make the discount programme look broken. An app release hides the offer behind a flag that's off. A new WhatsApp message cap means shoppers who get the discount end up missing a better message. None of this is explained anywhere in the warehouse.
+
+## The question
+
+> Is the extra discount still working? We were going to go to 15% for everyone for Rakhi. And how should ₹3.2 Cr split across buyers until mid-September?
+
+To find the real causes, I replayed the same weeks with every combination of those changes switched on and off. Both the answer key and the marking scheme were sealed before any system saw the question.
+
+## What happened
+
+Every proposed plan ran forward for five weeks on the same shoppers, scored by the extra orders it generated. A score of 100 is the reference plan, the best of 42 found by a search that already knew how buyers would actually respond.
+
+The system I'm building ran five times, with a best score of 120 and a median of 110. Claude ran across 27 sessions in six setups, and its best plan scored 82.
+
+My system's best plan also beat the reference in all ten replays. On a separate 18-point marking scheme for the reasoning, my system scored 16.5 and the best Claude session scored 15.5.
+
+Giving Claude more information helped more than giving it more thinking time. Looking at the warehouse alone showed the decline without explaining what caused it. Even with every record my system had, though, Claude's plans stayed below the reference.
+
+## What it doesn't show
+
+- **It's a simulation, and I designed it.** Real companies have more noise and more going on than any simulation I can write.
+- **It's one decision at one point in time.** A second scenario is in preparation.
+- **Models graded the reasoning.** Three model graders agreed on 91% of items, and no human has checked those marks yet. The plan scores don't depend on them.
+- **I built one of the systems being compared.** Sealing the answer key and marking scheme beforehand helps, though it's still worth keeping in mind.

@@ -7,19 +7,11 @@ export async function getAllProjects(): Promise<Project[]> {
     return import.meta.env.PROD ? !data.draft : true;
   });
 
-  return projects.sort((a, b) => {
-    // Sort by year descending, then by featuredOrder
-    const yearDiff = parseInt(b.data.year) - parseInt(a.data.year);
-    if (yearDiff !== 0) return yearDiff;
-    return a.data.featuredOrder - b.data.featuredOrder;
-  });
+  return projects.sort((a, b) => a.data.order - b.data.order);
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
-  const projects = await getAllProjects();
-  return projects
-    .filter((p) => p.data.featured)
-    .sort((a, b) => a.data.featuredOrder - b.data.featuredOrder);
+  return (await getAllProjects()).filter((project) => project.data.featured);
 }
 
 export async function getProjectsByTag(tag: string): Promise<Project[]> {
@@ -29,16 +21,13 @@ export async function getProjectsByTag(tag: string): Promise<Project[]> {
   );
 }
 
-export function formatAwards(awards: Array<{ name: string; event?: string; year?: string }>) {
-  const grouped = new Map<string, string[]>();
-  for (const a of awards) {
-    const event = a.event ?? "";
-    if (!grouped.has(event)) grouped.set(event, []);
-    grouped.get(event)!.push(a.name);
-  }
-  return Array.from(grouped.entries())
-    .map(([event, names]) => `${event} · ${names.join(" · ")}`)
-    .join(" · ");
+const linkLabels = { report: "Read the full report", site: "Visit site", demo: "Try it", github: "GitHub", docs: "Docs", npm: "npm" } as const;
+
+export function projectLinks(links: Project["data"]["links"]) {
+  return (Object.keys(linkLabels) as (keyof typeof linkLabels)[]).flatMap((key) => {
+    const href = links[key];
+    return href ? [{ href, label: linkLabels[key] }] : [];
+  });
 }
 
 export async function getRelatedPosts(project: Project) {

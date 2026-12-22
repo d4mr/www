@@ -1,0 +1,74 @@
+---
+interface Props {
+  place: string;
+}
+
+const { place } = Astro.props;
+---
+
+<figure class="hills" data-pagefind-ignore>
+  <canvas data-darjeeling role="img" aria-label="A pixel drawing of Darjeeling: Kanchenjunga above misty ridges, with the toy train crossing a tea garden"></canvas>
+  <figcaption>{place} <span data-clock></span></figcaption>
+</figure>
+
+<style>
+  /* Edge to edge, whatever column it sits in. */
+  .hills {
+    position: relative;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: var(--hills-height, clamp(190px, 24vw, 264px));
+    image-rendering: pixelated;
+  }
+
+  figcaption {
+    width: min(1120px, 100% - 2.5rem);
+    margin: 0.7rem auto 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  figcaption span {
+    margin-left: 0.6em;
+    color: var(--text-faint);
+  }
+</style>
+
+<script>
+  import { darjeelingTime, hourFor, runHills } from "../scripts/hills";
+
+  let scenes: ReturnType<typeof runHills>[] = [];
+  let clock = 0;
+
+  /** Keeps the light and the clock with the theme and the time. */
+  function follow() {
+    const { hour, live } = hourFor(document.documentElement.dataset.theme);
+    scenes.forEach((scene) => scene.hills.passTo(hour));
+    document.querySelectorAll("[data-clock]").forEach((el) => (el.textContent = live ? darjeelingTime().text : ""));
+  }
+
+  document.addEventListener("astro:page-load", () => {
+    scenes.forEach((scene) => scene.stop());
+    clearInterval(clock);
+    const canvases = [...document.querySelectorAll<HTMLCanvasElement>("[data-darjeeling]")];
+    scenes = canvases.map((canvas) => {
+      const scene = runHills(canvas, { pixel: 3, hour: hourFor(document.documentElement.dataset.theme).hour });
+      canvas.addEventListener("click", (e) => {
+        if (scene.hills.hits(e.clientX, e.clientY)) scene.hills.toot();
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        canvas.style.cursor = scene.hills.hits(e.clientX, e.clientY) ? "pointer" : "";
+      });
+      return scene;
+    });
+    follow();
+    if (canvases.length) clock = window.setInterval(follow, 60_000);
+  });
+  window.addEventListener("theme-changed", follow);
+</script>

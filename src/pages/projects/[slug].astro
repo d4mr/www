@@ -1,10 +1,14 @@
 ---
-import { getCollection, render } from "astro:content";
+import { render } from "astro:content";
 import ProjectPage from "../../layouts/ProjectPage.astro";
-import { getRelatedPosts } from "../../utils/projects";
+import PlanScores from "../../components/PlanScores.astro";
+import GlideDemo from "../../components/GlideDemo.astro";
+import Room from "../../components/tangent/Room.astro";
+import Tour from "../../components/tangent/Tour.astro";
+import { getAllProjects, getRelatedPosts } from "../../utils/projects";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("project");
+  const projects = await getAllProjects();
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
@@ -14,20 +18,42 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 const relatedPosts = await getRelatedPosts(project);
+const { id } = project;
+const staged = ["tangent", "glide", "ai-business-decisions"].includes(id);
 ---
 
-<ProjectPage
-  name={project.data.name}
-  tagline={project.data.tagline}
-  description={project.data.description}
-  coverImage={project.data.coverImage}
-  images={project.data.images}
-  year={project.data.year}
-  status={project.data.status}
-  tags={project.data.tags}
-  links={project.data.links}
-  awards={project.data.awards}
-  relatedPosts={relatedPosts}
->
-  <Content />
-</ProjectPage>
+{
+  staged ? (
+    <ProjectPage project={project} relatedPosts={relatedPosts} titled={id === "tangent"}>
+      <div slot="stage" class={`stage ${id}`}>
+        {id === "tangent" && (
+          <>
+            <Room heading="h1" />
+            <Tour />
+          </>
+        )}
+        {id === "glide" && <GlideDemo />}
+        {id === "ai-business-decisions" && <PlanScores />}
+      </div>
+      <Content />
+    </ProjectPage>
+  ) : (
+    <ProjectPage project={project} relatedPosts={relatedPosts}>
+      <Content />
+    </ProjectPage>
+  )
+}
+
+<style>
+  .tangent {
+    display: grid;
+    gap: clamp(2rem, 4.5vw, 3.5rem);
+  }
+
+  .ai-business-decisions {
+    padding: clamp(1.25rem, 4vw, 3rem);
+    border-radius: 16px;
+    background: var(--bg-paper);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+</style>

@@ -1,34 +1,72 @@
 ---
+import Hills from "./Hills.astro";
+
+interface Props {
+  /** The homepage has the hills at the top already. */
+  hills?: boolean;
+}
+
+const { hills = true } = Astro.props;
 const currentYear = new Date().getFullYear();
 
-const socialLinks = [
+const links = [
+  { href: "https://tangent.place", label: "Tangent" },
   { href: "https://x.com/earth_ish", label: "X" },
   { href: "https://github.com/d4mr", label: "GitHub" },
+  { href: "mailto:mail@d4mr.com", label: "Email" },
   { href: "/rss.xml", label: "RSS" },
 ];
 ---
 
-<footer
-  class="pt-8 border-t border-[var(--border)]"
-  data-pagefind-ignore
->
-  <div class="flex items-center justify-between">
-    <p class="font-mono text-xs text-[var(--text-faint)]">
-      © {currentYear}
-    </p>
-    <div class="flex gap-6 font-mono text-xs text-[var(--text-muted)]">
-      {
-        socialLinks.map((link) => (
-          <a
-            href={link.href}
-            class="hover:underline underline-offset-4"
-            target={link.href.startsWith("http") ? "_blank" : undefined}
-            rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-          >
-            {link.label}
-          </a>
-        ))
-      }
-    </div>
-  </div>
+{hills && <div class="hills"><Hills place="Darjeeling, where I grew up" /></div>}
+
+<footer class:list={{ line: !hills }} data-pagefind-ignore>
+  <p>© {currentYear} Prithvish Baidya</p>
+  <ul>
+    {
+      links.map((link) => {
+        const external = link.href.startsWith("http");
+        return (
+          <li>
+            <a href={link.href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+              {link.label}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
 </footer>
+
+<style>
+  .hills {
+    margin-top: clamp(4rem, 9vw, 7rem);
+  }
+
+  footer.line {
+    margin-top: clamp(4rem, 9vw, 7rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1rem 0 2rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+</style>

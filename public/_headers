@@ -11,3 +11,7 @@
 # Hashed assets - cache forever
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Tangent captures - rename the file to replace one
+/tangent/*
+  Cache-Control: public, max-age=2592000

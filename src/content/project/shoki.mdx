@@ -1,0 +1,23 @@
+---
+name: "Shoki"
+tagline: "Local meeting notes from your Mac menu bar"
+description: "Open-source Mac menu bar app that records and transcribes meetings locally into plain files. No account, no bot in the call."
+coverImage:
+  src: "../../assets/projects/shoki/cover.png"
+  alt: "Shoki's banner: “Is someone taking notes?” “Already am.”"
+images:
+  - src: "../../assets/projects/shoki/transcript.png"
+    alt: "A transcript with the speakers told apart, and a line of Hinglish"
+year: "2026"
+status: "active"
+tags: ["swift", "speech", "ai", "open-source"]
+links:
+  github: "https://github.com/d4mr/shoki"
+order: 2
+---
+
+書記 (*shoki*) is the person who takes the minutes in a Japanese meeting. I wanted that sitting quietly in my Mac menu bar, with no account and no bot crashing the call. It's open source, and every meeting is just a folder of plain files.
+
+It captures your mic and the call audio on two separate tracks, so it never has to guess which voice is yours, then uses a diarization model to tell everyone else apart. Recording and transcription stay on your Mac. It also handles Hindi and English in the same sentence, because that's how my meetings go.
+
+Notes get written by whatever command you pick. By default it runs Claude Code inside the project folder the meeting belongs to, so when someone says "the migration," it already knows what you're talking about. Out of the box, that's the only step that sends anything off your machine, and you can turn it off.

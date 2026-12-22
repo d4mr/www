@@ -9,29 +9,27 @@ const sortedTags = [...tags.entries()].sort((a, b) => b[1] - a[1]);
 ---
 
 <Base title="Tags | d4mr — Prithvish Baidya" description="Browse posts by topic on d4mr.com">
-  <div class="max-w-2xl mx-auto px-6 py-12 md:py-20">
+  <div class="wrap-read pb-16">
     <Header activeSection="writing" />
 
-    <section class="animate-fade-up stagger-1">
-      <h1 class="font-serif text-3xl md:text-4xl font-normal tracking-tight mb-4">
+    <section class="">
+      <h1 class="page-title mb-4">
         Tags
       </h1>
-      <p class="font-serif text-lg text-[var(--text-muted)] leading-relaxed mb-12">
+      <p class="lede mb-12">
         Browse posts by topic.
       </p>
     </section>
 
-    <!-- Divider -->
-    <div class="mb-12 h-px bg-[var(--border)] animate-fade-in stagger-2"></div>
 
-    <section class="animate-fade-up stagger-2">
+    <section class="">
       {
         sortedTags.length > 0 ? (
           <div class="flex flex-wrap gap-3">
             {sortedTags.map(([tag, count]) => (
               <a
                 href={`/tags/${tag}`}
-                class="font-mono text-sm px-3 py-1.5 rounded bg-[var(--bg-paper)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
+                class="font-sans text-sm px-3 py-1.5 rounded bg-[var(--bg-paper)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
               >
                 #{tag}
                 <span class="text-[var(--text-faint)] ml-1">({count})</span>
@@ -46,8 +44,6 @@ const sortedTags = [...tags.entries()].sort((a, b) => b[1] - a[1]);
       }
     </section>
 
-    <div class="mt-20">
-      <Footer />
-    </div>
+    <Footer />
   </div>
 </Base>

@@ -1,0 +1,13 @@
+{
+  "url": "https://x.com/__tinygrad__/status/2014297526124663193",
+  "date": "2026-01-22T11:22:08Z",
+  "name": "the tiny corp",
+  "handle": "__tinygrad__",
+  "avatar": "../../assets/tweets/__tinygrad__.jpg",
+  "text": "We're at 1,340 cycles on the leaderboard with a fairly generic tinygrad backend. Beat our score with a beautiful PR worthy of the tinygrad repo for an interview.",
+  "quote": {
+    "name": "frankie",
+    "handle": "FrankieIsLost",
+    "text": "this is a really great test for AI tool proficiency, since it requires working with long-running tasks, multi-step reasoning, tool use and iterative debugging. \n\nhere's a leaderboard for it if you want to enter the arena:"
+  }
+}
