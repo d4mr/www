@@ -145,6 +145,7 @@ export class Hills {
   private puffs: Puff[] = [];
   private beat = 0;
   private passing = 0;
+  private beats: number[] = [];
 
   /** `sky` keeps the top solid; otherwise it dissolves into the page. */
   constructor(
@@ -299,8 +300,20 @@ export class Hills {
     }, 66);
   }
 
-  toot() {
-    for (let i = 0; i < 9; i++) this.puff(i * 0.7);
+  /** Blows steam at each of `beats`, in seconds. */
+  toot(beats: [at: number, puffs: number][]) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    this.beats.forEach(clearTimeout);
+    this.beats = beats.map(([at, puffs]) =>
+      window.setTimeout(() => {
+        for (let i = 0; i < puffs; i++) this.puff(i * 0.7);
+      }, at * 1000),
+    );
+  }
+
+  /** Where the engine is across the scene, from -1 to 1. */
+  get side() {
+    return clamp((this.train / this.w) * 2 - 1, -1, 1);
   }
 
   /** Is this canvas pixel on or near the train? */

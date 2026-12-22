@@ -42,6 +42,7 @@ const { place } = Astro.props;
 
 <script>
   import { darjeelingTime, hourFor, runHills } from "../scripts/hills";
+  import { choo, STEAM } from "../scripts/whistle";
 
   let scenes: ReturnType<typeof runHills>[] = [];
   let clock = 0;
@@ -60,7 +61,9 @@ const { place } = Astro.props;
     scenes = canvases.map((canvas) => {
       const scene = runHills(canvas, { pixel: 3, hour: hourFor(document.documentElement.dataset.theme).hour });
       canvas.addEventListener("click", (e) => {
-        if (scene.hills.hits(e.clientX, e.clientY)) scene.hills.toot();
+        if (!scene.hills.hits(e.clientX, e.clientY)) return;
+        choo(scene.hills.side);
+        scene.hills.toot(STEAM);
       });
       canvas.addEventListener("pointermove", (e) => {
         canvas.style.cursor = scene.hills.hits(e.clientX, e.clientY) ? "pointer" : "";
