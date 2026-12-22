@@ -12,7 +12,7 @@ interface Props {
 const { title, description, publishDate, slug, readingTime } = Astro.props;
 ---
 
-<a href={`/posts/${slug}`} class="post">
+<a href={`/posts/${slug}/`} class="post">
   <h3>{title}</h3>
   <p>{description}</p>
   <div class="meta">

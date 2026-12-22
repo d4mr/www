@@ -8,7 +8,7 @@ const tags = await getAllTags();
 const sortedTags = [...tags.entries()].sort((a, b) => b[1] - a[1]);
 ---
 
-<Base title="Tags | d4mr — Prithvish Baidya" description="Browse posts by topic on d4mr.com">
+<Base title="Tags | Prithvish Baidya (d4mr)" description="Writing by Prithvish Baidya (d4mr), by topic." noindex>
   <div class="wrap-read pb-16">
     <Header activeSection="writing" />
 
@@ -28,7 +28,7 @@ const sortedTags = [...tags.entries()].sort((a, b) => b[1] - a[1]);
           <div class="flex flex-wrap gap-3">
             {sortedTags.map(([tag, count]) => (
               <a
-                href={`/tags/${tag}`}
+                href={`/tags/${tag}/`}
                 class="font-sans text-sm px-3 py-1.5 rounded bg-[var(--bg-paper)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--border)] transition-colors"
               >
                 #{tag}

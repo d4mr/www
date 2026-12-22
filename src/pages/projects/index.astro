@@ -22,14 +22,14 @@ const projects = (await getAllProjects()).filter((project) => project.id !== "ta
 
       <div class="lead">
         <Room />
-        <p><a href="/projects/tangent" class="link-underline">How Tangent is built</a></p>
+        <p><a href="/projects/tangent/" class="link-underline">How Tangent is built</a></p>
       </div>
 
       <div class="grid">
         {
           projects.map(({ id, data }) => (
             <article>
-              <a href={`/projects/${id}`} class="main">
+              <a href={`/projects/${id}/`} class="main">
                 <div class:list={["frame", { chart: !data.coverImage }]}>
                   {data.coverImage ? (
                     <Image src={data.coverImage.src} alt="" class:list={{ whole: data.coverImage.src.width > data.coverImage.src.height * 2.5 }} widths={[560, 1120]} sizes="(max-width: 700px) 100vw, 550px" />

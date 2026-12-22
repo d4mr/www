@@ -3,7 +3,7 @@ import Base from "./Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import PostPreview from "../components/PostPreview.astro";
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 import { projectLinks } from "../utils/projects";
 
@@ -17,9 +17,18 @@ interface Props {
 const { project, relatedPosts = [], titled = false } = Astro.props;
 const { name, description, coverImage, images, year, links, awards } = project.data;
 const outbound = projectLinks(links);
+const share = coverImage && (await getImage({ src: coverImage.src, width: 1200, height: 630, fit: "cover", format: "jpg" }));
 ---
 
-<Base title={`${name} | Prithvish Baidya (d4mr)`} description={description}>
+<Base
+  title={`${name} | Prithvish Baidya (d4mr)`}
+  name={name}
+  description={description}
+  ogImage={share?.src}
+  kind={project.data.app ? "SoftwareApplication" : "CreativeWork"}
+  app={project.data.app}
+  links={[links.site, links.github, links.demo, links.npm]}
+>
   <div class="wrap">
     <Header activeSection="projects" />
 

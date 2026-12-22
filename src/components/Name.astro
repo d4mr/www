@@ -6,17 +6,7 @@ const words = ["Prithvish", "Baidya"];
 ---
 
 <div class="line">
-<h1 class="name" aria-label={words.join(" ")}>
-  {
-    words.map((word) => (
-      <span class="word" aria-hidden="true">
-        {[...word].map((letter) => (
-          <span class="letter">{letter}</span>
-        ))}
-      </span>
-    ))
-  }
-</h1>
+<h1 class="name"><span class="word">{words[0]}</span> <span class="word">{words[1]}</span></h1>
 </div>
 
 <style>
@@ -25,9 +15,10 @@ const words = ["Prithvish", "Baidya"];
   }
 
   .name {
-    display: flex;
-    column-gap: 0.24em;
-    font-size: 13.75cqi;
+    white-space: nowrap;
+    /* The script splits words into letters, which would drop the kerning. */
+    font-kerning: none;
+    font-size: 13.92cqi;
     font-weight: 620;
     line-height: 0.95;
     letter-spacing: -0.045em;
@@ -36,21 +27,20 @@ const words = ["Prithvish", "Baidya"];
   }
 
   .word {
-    display: inline-flex;
-    white-space: nowrap;
-  }
-
-  .letter {
-    font-stretch: 100%;
+    display: inline-block;
   }
 
   /* Two lines on a phone, with the first name filling the width. Only here may
      it stack: letters in motion can briefly outgrow the line, and must not wrap. */
   @container (max-width: 560px) {
     .name {
-      flex-direction: column;
       font-size: 24.6cqi;
       line-height: 0.92;
+    }
+
+    .word {
+      display: block;
+      width: max-content;
     }
   }
 </style>
@@ -67,7 +57,15 @@ const words = ["Prithvish", "Baidya"];
     const name = document.querySelector<HTMLElement>(".name");
     if (!name || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const letters = [...name.querySelectorAll<HTMLElement>(".letter")];
+    const letters = [...name.querySelectorAll<HTMLElement>(".word")].flatMap((word) => {
+      const spans = [...(word.textContent ?? "")].map((letter) => {
+        const span = document.createElement("span");
+        span.textContent = letter;
+        return span;
+      });
+      word.replaceChildren(...spans);
+      return spans;
+    });
     const current = letters.map(() => REST);
     // Resting centres, so moving letters can't chase the pointer.
     let centres: { x: number; y: number }[] = [];

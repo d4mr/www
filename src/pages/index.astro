@@ -44,7 +44,7 @@ I made this in Notepad.</p>
 ---
 
 <Base
-  title="Prithvish Baidya (d4mr)"
+  title="Prithvish Baidya (d4mr), systems engineer and maker of Tangent"
   description="Prithvish Baidya (d4mr). Building the Tangent browser for Mac. Day job on rollups at Conduit; testing AI on business decisions inside a simulated company."
 >
   <div class="wrap">
@@ -55,10 +55,10 @@ I made this in Notepad.</p>
         <Name />
         <Hills place="Darjeeling, where I grew up" />
         <p class="lede">
-          I'm building <a href="/projects/tangent" class="link-underline">Tangent</a>, a browser for people who miss Arc.
+          I'm building <a href="/projects/tangent/" class="link-underline">Tangent</a>, a browser for people who miss Arc.
           At <a href="https://conduit.xyz" target="_blank" rel="noopener" class="link-underline">Conduit</a> I work on the
           infrastructure behind more than a hundred rollups. I also build AI for business decisions, and
-          <a href="/projects/ai-business-decisions" class="link-underline">test whether the decisions are any good</a>.
+          <a href="/projects/ai-business-decisions/" class="link-underline">test whether the decisions are any good</a>.
         </p>
         <p class="alias">Also earthish or d4mr (short for deformer, which is why the name does that).</p>
       </section>
@@ -67,7 +67,7 @@ I made this in Notepad.</p>
         <Room />
         <Tour />
         <Posts />
-        <p class="more"><a href="/projects/tangent" class="link-underline">How Tangent is built</a></p>
+        <p class="more"><a href="/projects/tangent/" class="link-underline">How Tangent is built</a></p>
       </section>
 
       <section class="research">
@@ -79,7 +79,7 @@ I made this in Notepad.</p>
           <p>
             So I simulated an Indian marketplace with 51.8 million shoppers, every account run day by day, where five teams ship reasonable changes that make the discount programme look broken. The answers were sealed beforehand. My system and 27 Claude sessions each got the same job: split ₹3.2 crore. Every plan ran forward five weeks on the same shoppers, scored on extra orders.
           </p>
-          <p><a href="/projects/ai-business-decisions" class="link-underline">How the test worked</a></p>
+          <p><a href="/projects/ai-business-decisions/" class="link-underline">How the test worked</a></p>
         </div>
         <PlanScores />
       </section>
@@ -90,12 +90,12 @@ I made this in Notepad.</p>
           <p>Remote trackpad apps feel wrong on the first swipe. Glide turns your iPhone into a trackpad by pulling the real acceleration curve straight from your Mac's own driver, so the pointer lands where your hand expects. Drag on the phone to try it.</p>
         </div>
         <GlideDemo />
-        <p class="more"><a href="/projects/glide" class="link-underline">How Glide works</a></p>
+        <p class="more"><a href="/projects/glide/" class="link-underline">How Glide works</a></p>
       </section>
 
       <section>
         <h2 class="section-title">Other things I ended up building</h2>
-        <a href="/projects/shoki" class="feature">
+        <a href="/projects/shoki/" class="feature">
           <div class="frame"><Image src={shoki} alt="Shoki's banner: “Is someone taking notes?” “Already am.”" widths={[560, 1120]} sizes="(max-width: 700px) 100vw, 550px" /></div>
           <div>
             <h3>Shoki</h3>
@@ -106,7 +106,7 @@ I made this in Notepad.</p>
           {
             projects.map((project) => (
               <li>
-                <a href={`/projects/${project.id}`}>
+                <a href={`/projects/${project.id}/`}>
                   <h3>{project.data.name}</h3>
                   <p>{project.data.tagline}</p>
                   <span>{project.data.awards[0]?.short ?? project.data.year}</span>
@@ -115,7 +115,7 @@ I made this in Notepad.</p>
             ))
           }
         </ul>
-        <p class="more"><a href="/projects" class="link-underline">All work</a></p>
+        <p class="more"><a href="/projects/" class="link-underline">All work</a></p>
       </section>
 
       <section>
@@ -133,7 +133,7 @@ I made this in Notepad.</p>
             ))
           }
         </div>
-        <p class="more"><a href="/posts" class="link-underline">All writing</a></p>
+        <p class="more"><a href="/posts/" class="link-underline">All writing</a></p>
       </section>
 
       <section class="corner">
@@ -145,7 +145,7 @@ I made this in Notepad.</p>
         <ul class="receipts">
           <li><a href="https://stackoverflow.com/questions/27582758/php-is-printing-an-extra-1-in-the-webpage" target="_blank" rel="noopener" class="link-underline">Age 12, Stack Overflow: “PHP is printing an extra 1 in the webpage”</a> (downvoted, closed as typos)</li>
           <li><a href="https://arduino.stackexchange.com/questions/10251/how-to-control-arduino-robot-wirelessly" target="_blank" rel="noopener" class="link-underline">Age 13, Arduino: trying to control a robot wirelessly</a> (“BTW - I am 13 years old.”)</li>
-          <li><a href="/story" class="link-underline">The whole story</a></li>
+          <li><a href="/story/" class="link-underline">The whole story</a></li>
         </ul>
       </section>
     </main>

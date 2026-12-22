@@ -4,75 +4,110 @@ import { ClientRouter } from "astro:transitions";
 import LoadingIndicator from "../components/LoadingIndicator.astro";
 import PostHog from "../components/posthog.astro";
 
+type Kind = "WebPage" | "ProfilePage" | "CreativeWork" | "SoftwareApplication";
+
 interface Props {
   title: string;
+  /** The page's own name, without the site's, for breadcrumbs and search. */
+  name?: string;
   description?: string;
   ogImage?: string;
   type?: "website" | "article";
+  kind?: Kind;
+  app?: { category: string; os: string };
+  /** Where a project lives elsewhere. */
+  links?: (string | undefined)[];
   publishedTime?: Date;
   modifiedTime?: Date;
   tags?: string[];
+  noindex?: boolean;
 }
 
 const {
   title,
-  description = "Prithvish Baidya (d4mr) builds Tangent, a browser for Mac, works on rollup infrastructure at Conduit, and researches AI that makes business decisions.",
+  name = title.split(" | ")[0],
+  description = "Prithvish Baidya (d4mr) builds Tangent, a browser for Mac, works on rollup infrastructure at Conduit, and tests AI on business decisions.",
   ogImage = "/og-default.jpg",
   type = "website",
+  kind = "WebPage",
+  app,
+  links = [],
   publishedTime,
   modifiedTime,
   tags,
+  noindex = false,
 } = Astro.props;
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-
-// JSON-LD structured data
+const site = Astro.site!.toString();
+const canonicalURL = new URL(Astro.url.pathname, Astro.site).toString();
+const image = new URL(ogImage, Astro.site).toString();
 const isHomePage = Astro.url.pathname === "/";
-const isArticle = type === "article";
 
-const personSchema = {
+// Every page describes the same person and points at the same id, so search
+// engines can tell that all of this is one Prithvish Baidya.
+const personId = `${site}#prithvish`;
+const person = {
   "@type": "Person",
+  "@id": personId,
   name: "Prithvish Baidya",
-  alternateName: ["d4mr", "deformer", "earthish", "earth_ish"],
-  url: Astro.site?.toString(),
-  sameAs: [
-    "https://x.com/earth_ish",
-    "https://github.com/d4mr",
-    "https://linkedin.com/in/prithvish-baidya",
+  givenName: "Prithvish",
+  familyName: "Baidya",
+  alternateName: ["d4mr", "earthish", "earth_ish", "deformer"],
+  url: site,
+  mainEntityOfPage: `${site}about/`,
+  description: "Systems engineer who builds the Tangent browser and works on rollup infrastructure at Conduit.",
+  jobTitle: "Software Engineer",
+  worksFor: { "@type": "Organization", name: "Conduit", url: "https://conduit.xyz" },
+  award: ["ETHIndia 2024, 1st place", "Zypherpunk 2025, 1st place in the Electric Coin Company track", "KVPY-SA Fellowship", "NTSE Scholar"],
+  knowsAbout: ["Web browsers", "Chromium", "Rust", "GPU rendering", "Artificial intelligence", "Rollups", "Blockchain infrastructure"],
+  sameAs: ["https://x.com/earth_ish", "https://github.com/d4mr", "https://www.linkedin.com/in/prithvish-baidya"],
+};
+
+const section = Astro.url.pathname.split("/")[1];
+const sections: Record<string, string> = { projects: "Work", posts: "Writing", tags: "Tags" };
+const trail = [
+  { name: "Prithvish Baidya", item: site },
+  ...(sections[section] && canonicalURL !== `${site}${section}/` ? [{ name: sections[section], item: `${site}${section}/` }] : []),
+  { name, item: canonicalURL },
+];
+
+const page =
+  type === "article"
+    ? {
+        "@type": "BlogPosting",
+        headline: name,
+        datePublished: publishedTime?.toISOString(),
+        dateModified: (modifiedTime ?? publishedTime)?.toISOString(),
+        keywords: tags?.join(", "),
+        mainEntityOfPage: canonicalURL,
+      }
+    : kind === "SoftwareApplication" && app
+      ? { "@type": "SoftwareApplication", applicationCategory: app.category, operatingSystem: app.os }
+      : { "@type": isHomePage ? "ProfilePage" : kind, ...(isHomePage || kind === "ProfilePage" ? { mainEntity: { "@id": personId } } : {}) };
+
+const elsewhere = links.filter(Boolean);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    person,
+    { "@type": "WebSite", "@id": `${site}#website`, url: site, name: "Prithvish Baidya", alternateName: ["d4mr", "d4mr.com"], inLanguage: "en", publisher: { "@id": personId } },
+    {
+      ...page,
+      "@id": `${canonicalURL}#page`,
+      url: canonicalURL,
+      name,
+      description,
+      image,
+      inLanguage: "en",
+      isPartOf: { "@id": `${site}#website` },
+      author: { "@id": personId },
+      ...(elsewhere.length ? { sameAs: elsewhere } : {}),
+    },
+    ...(isHomePage
+      ? []
+      : [{ "@type": "BreadcrumbList", itemListElement: trail.map((step, i) => ({ "@type": "ListItem", position: i + 1, ...step })) }]),
   ],
-  jobTitle: "Systems Engineer",
-  knowsAbout: ["Browsers", "Rust", "GPU rendering", "Artificial intelligence", "Rollups", "Blockchain infrastructure"],
 };
-
-const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Prithvish Baidya (d4mr)",
-  alternateName: ["d4mr", "d4mr.com", "deformer"],
-  url: Astro.site?.toString(),
-  author: personSchema,
-  description: "Work and writing by Prithvish Baidya (d4mr), who builds the Tangent browser.",
-};
-
-const articleSchema = isArticle ? {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  headline: title,
-  description: description,
-  url: canonicalURL.toString(),
-  image: new URL(ogImage, Astro.site).toString(),
-  author: personSchema,
-  publisher: {
-    "@type": "Person",
-    name: "Prithvish Baidya",
-    url: Astro.site?.toString(),
-  },
-  datePublished: publishedTime?.toISOString(),
-  dateModified: (modifiedTime ?? publishedTime)?.toISOString(),
-  keywords: tags?.join(", "),
-} : null;
-
-const jsonLd = isHomePage ? websiteSchema : (isArticle ? articleSchema : null);
 ---
 
 <!doctype html>
@@ -101,35 +136,44 @@ const jsonLd = isHomePage ? websiteSchema : (isArticle ? articleSchema : null);
     <meta name="theme-color" content="#f1f4f2" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e1412" media="(prefers-color-scheme: dark)" />
 
-    <!-- Canonical -->
-    <link rel="canonical" href={canonicalURL} />
-
-    <!-- Primary Meta Tags -->
     <title>{title}</title>
-    <meta name="title" content={title} />
     <meta name="description" content={description} />
+    <meta name="author" content="Prithvish Baidya" />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1"} />
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
+    <link rel="me" href="https://x.com/earth_ish" />
+    <link rel="me" href="https://github.com/d4mr" />
+    <link rel="me" href="https://www.linkedin.com/in/prithvish-baidya" />
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content={type === "article" ? "article" : "website"} />
+    <meta property="og:site_name" content="Prithvish Baidya" />
+    <meta property="og:type" content={type === "article" ? "article" : isHomePage || kind === "ProfilePage" ? "profile" : "website"} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(ogImage, Astro.site)} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    {(isHomePage || kind === "ProfilePage") && (
+      <>
+        <meta property="profile:first_name" content="Prithvish" />
+        <meta property="profile:last_name" content="Baidya" />
+        <meta property="profile:username" content="d4mr" />
+      </>
+    )}
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+    {type === "article" && <meta property="article:author" content={`${site}about/`} />}
     {tags && tags.map(tag => <meta property="article:tag" content={tag} />)}
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={new URL(ogImage, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@earth_ish" />
+    <meta name="twitter:creator" content="@earth_ish" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
 
-    <!-- JSON-LD Structured Data -->
-    {jsonLd && (
-      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    )}
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
     <!-- Theme initialization (prevents flash) -->
     <script is:inline>

@@ -1,7 +1,7 @@
 {
   "name": "Prithvish Baidya (d4mr)",
   "short_name": "d4mr",
-  "description": "Blockchain engineer building decentralized systems and developer tooling.",
+  "description": "The work and writing of Prithvish Baidya (d4mr), who builds the Tangent browser.",
   "start_url": "/",
   "icons": [
     {
@@ -17,7 +17,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#c44d4d",
-  "background_color": "#f5f5f4",
+  "theme_color": "#f1f4f2",
+  "background_color": "#f1f4f2",
   "display": "standalone"
 }

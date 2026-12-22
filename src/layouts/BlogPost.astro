@@ -28,7 +28,8 @@ const showToc = headings.length > 3;
 ---
 
 <Base 
-  title={`${title} — d4mr`} 
+  title={`${title} | Prithvish Baidya`}
+  name={title} 
   description={description} 
   ogImage={ogImage}
   type="article"
@@ -117,7 +118,7 @@ const showToc = headings.length > 3;
             <div class="mt-6 flex flex-wrap gap-2">
               {tags.map((tag) => (
                 <a
-                  href={`/tags/${tag}`}
+                  href={`/tags/${tag}/`}
                   class="font-sans text-sm px-2 py-1 rounded bg-[var(--bg-paper)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
                 >
                   #{tag}
@@ -142,7 +143,7 @@ const showToc = headings.length > 3;
 
         <!-- Back to posts -->
         <a
-          href="/posts"
+          href="/posts/"
           class="inline-flex items-center gap-2 font-sans text-sm text-[var(--text-muted)] hover:text-[var(--text)] transition-colors"
         >
           <span>←</span>

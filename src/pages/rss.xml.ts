@@ -10,8 +10,8 @@ export async function GET(context: APIContext) {
   );
 
   return rss({
-    title: "d4mr",
-    description: "Thoughts on engineering, technology, and craft.",
+    title: "Prithvish Baidya (d4mr)",
+    description: "Things I've built and bugs I wouldn't leave alone. Sometimes anime.",
     site: context.site!,
     items: sortedPosts.map((post) => ({
       title: post.data.title,

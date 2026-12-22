@@ -61,6 +61,8 @@ const project = defineCollection({
           docs: z.string().url().optional(),
         })
         .default({}),
+      /** Marks a project as an app people can install, for search engines. */
+      app: z.object({ category: z.string(), os: z.string() }).optional(),
       featured: z.boolean().default(false),
       order: z.number().default(99),
       awards: z
